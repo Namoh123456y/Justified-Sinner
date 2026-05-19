@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Justified Sinner — Reliability Lab</title>
+
+  <style>
+    :root {
+      --bg1: #0b1220;
+      --bg2: #0f172a;
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: rgba(255, 255, 255, 0.92);
+      --muted: rgba(255, 255, 255, 0.72);
+      --muted2: rgba(255, 255, 255, 0.60);
+      --accent: #3b82f6;
+      --good: #22c55e;
+      --warn: #facc15;
+      --bad: #ef4444;
+      --shadow: 0px 18px 50px rgba(0,0,0,0.55);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #111827, var(--bg1));
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    header {
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+    }
+
+    .brand p {
+      margin-top: 10px;
+      max-width: 780px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 1.05rem;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 12px;
+      width: fit-content;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .small {
+      color: var(--muted2);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .btn {
+      border: none;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.96;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-green {
+      background: var(--good);
+      color: white;
+    }
+
+    .btn-red {
+      background: var(--bad);
+      color: white;
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: white;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+      margin: 18px 0;
+    }
+
+    .progressWrap {
+      width: 360px;
+      max-width: 100%;
+    }
+
+    .progressLabel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .progressFill {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(to right, var(--good), var(--warn), var(--bad));
+      transition: width 0.35s ease;
+    }
+
+    .quoteBox {
+      margin-top: 18px;
+      background: rgba(0,0,0,0.30);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .quoteTitle {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 10px;
+    }
+
+    .quoteText {
+      font-size: 1.2rem;
+      line-height: 1.85;
+      font-style: italic;
+      color: rgba(255,255,255,0.92);
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      display: none;
+      line-height: 1.7;
+    }
+
+    .feedback strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    .pill.green {
+      background: rgba(34,197,94,0.15);
+      border: 1px solid rgba(34,197,94,0.35);
+      color: #86efac;
+    }
+
+    .pill.red {
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(239,68,68,0.35);
+      color: #fca5a5;
+    }
+
+    .pill.yellow {
+      background: rgba(250,204,21,0.15);
+      border: 1px solid rgba(250,204,21,0.35);
+      color: #fde68a;
+    }
+
+    .nextWrap {
+      margin-top: 16px;
+      display: none;
+    }
+
+    .resultCard {
+      margin-top: 18px;
+      padding: 24px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      line-height: 1.8;
+    }
+
+    .resultCard h2 {
+      font-size: 1.9rem;
+      margin-bottom: 8px;
+      font-weight: 950;
+    }
+
+    .resultCard h3 {
+      margin-top: 10px;
+      font-size: 1.15rem;
+      opacity: 0.95;
+    }
+
+    .resultCard p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .finalPanel {
+      margin-top: 18px;
+      padding: 22px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.30);
+    }
+
+    .finalPanel h3 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      font-weight: 900;
+    }
+
+    .finalAnswer {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      display: none;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    footer {
+      margin-top: 18px;
+      opacity: 0.75;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <header class="brand">
+      <h1>Reliability Lab: <span style="color:#60a5fa;">The Justified Sinner</span></h1>
+      <p>
+        This interactive activity explores unreliable narration in
+        <i>The Private Memoirs and Confessions of a Justified Sinner</i>.
+        Read each passage and decide whether the narrator is being truthful,
+        or using language to manipulate the reader.
+      </p>
+      <div class="tag">Interactive Literature Activity • Trust vs Manipulation • Class Vote</div>
+    </header>
+
+
+    <!-- INTRO -->
+    <div class="card" id="introScreen">
+      <div class="meta">
+        <div class="small">
+          <b>Instructions:</b><br>
+          1) Read the quote carefully.<br>
+          2) Vote: <b>Trustworthy</b> or <b>Manipulative</b>.<br>
+          3) The Suspicion Meter updates.<br>
+          4) At the end, you get a final verdict + closing question.
+        </div>
+
+        <button class="btn btn-primary" onclick="startQuiz()">Start Activity</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="small">
+        <b>Presentation tip:</b> After each quote ask:
+        <br>
+        “Is this confession… or persuasion?”
+      </div>
+    </div>
+
+
+    <!-- QUIZ -->
+    <div class="card" id="quizScreen" style="display:none;">
+
+      <div class="meta">
+        <div class="small">
+          <b>Quote:</b> <span id="quoteCount">1</span> / <span id="totalQuotes">8</span><br>
+          <span style="opacity:0.85;">Vote as a class, then choose an answer.</span>
+        </div>
+
+        <div class="progressWrap">
+          <div class="progressLabel">
+            <span><b>Suspicion Meter</b></span>
+            <span><b id="meterValue">50</b>/100</span>
+          </div>
+          <div class="progress">
+            <div class="progressFill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quoteBox">
+        <div class="quoteTitle" id="speakerTag">Narrator Voice</div>
+        <div class="quoteText" id="quoteText"></div>
+      </div>
+
+      <div class="controls" id="choiceButtons">
+        <button class="btn btn-green" onclick="chooseAnswer('trustworthy')">Trustworthy</button>
+        <button class="btn btn-red" onclick="chooseAnswer('manipulative')">Manipulative</button>
+        <button class="btn btn-ghost" onclick="skipQuote()">Skip (for time)</button>
+      </div>
+
+      <div class="feedback" id="feedbackBox">
+        <strong id="feedbackTitle"></strong>
+        <div id="feedbackText"></div>
+      </div>
+
+      <div class="nextWrap" id="nextWrap">
+        <button class="btn btn-primary" onclick="nextQuote()">Next Quote</button>
+      </div>
+
+    </div>
+
+
+    <!-- RESULTS -->
+    <div class="card" id="resultScreen" style="display:none;">
+
+      <div class="meta">
+        <div class="small">
+          <b>Activity Complete.</b><br>
+          The class has reached a verdict — but the novel complicates everything.
+        </div>
+
+        <button class="btn btn-primary" onclick="restartQuiz()">Restart</button>
+      </div>
+
+      <div class="resultCard">
+        <h2 id="resultTitle"></h2>
+        <h3 id="resultStatus"></h3>
+        <p id="resultMessage"></p>
+
+        <div class="divider"></div>
+
+        <h3>Reader Profile Summary</h3>
+        <p id="profileSummary"></p>
+      </div>
+
+      <div class="finalPanel">
+        <h3>Final Class Vote (Closing Twist)</h3>
+        <p class="small">
+          The novel suggests that evil can hide behind calm reasoning and religious certainty.
+          <br><br>
+          So the final question is:
+        </p>
+
+        <h3 style="margin-top:10px;">Who is more dangerous?</h3>
+
+        <div class="controls">
+          <button class="btn btn-ghost" onclick="finalChoice('righteous')">
+            The sinner who believes he is righteous
+          </button>
+
+          <button class="btn btn-ghost" onclick="finalChoice('openEvil')">
+            The evil that admits it is evil
+          </button>
+        </div>
+
+        <div class="finalAnswer" id="finalAnswerBox">
+          <strong id="finalAnswerTitle"></strong>
+          <div id="finalAnswerText"></div>
+        </div>
+      </div>
+
+      <footer>
+        <b>Strong closing line:</b><br>
+        “The most terrifying villain is the one who believes he is doing God’s work.”
+      </footer>
+    </div>
+
+  </div>
+
+
+  <script>
+    // Quotes written in a formal novel-style tone for classroom interaction.
+    const quotes = [
+      {
+        speaker: "The Confessor",
+        text: `“From my earliest youth I perceived that I was not as other boys. 
+        There was within me a seriousness of spirit, as though Providence had marked me out for a higher purpose. 
+        While others delighted in childish pleasures, I turned my thoughts to eternity, to judgment, and to the great account that all men must one day render.”`,
+        correct: "manipulative",
+        explanation: "This is self-praise disguised as confession. The narrator frames himself as special and morally superior, which pressures the reader into admiration."
+      },
+      {
+        speaker: "The Confessor",
+        text: `“I was taught that the righteous are chosen, and that the chosen cannot fall from grace. 
+        Therefore I reasoned that whatever actions I committed could not stain me. 
+        For if Heaven had elected me, then Heaven itself must approve the course of my life, and no earthly voice could condemn me.”`,
+        correct: "manipulative",
+        explanation: "He uses religion as a weapon. This logic removes responsibility: if he is chosen, then every action becomes justified."
+      },
+      {
+        speaker: "The Confessor",
+        text: `“I write not to entertain, nor to invent, but to place the naked truth before the world. 
+        Many will judge me harshly, yet I swear I shall conceal nothing. 
+        Let my enemies speak as they will; I shall speak plainly, as one who has no need to deceive.”`,
+        correct: "manipulative",
+        explanation: "Over-insisting on honesty is suspicious. He is trying to control how the reader feels before we evaluate the facts."
+      },
+      {
+        speaker: "The Confessor",
+        text: `“There came a companion to me — a guide — whose speech was so persuasive and smooth, 
+        that it seemed impossible to resist him. 
+        He did not command me by force; rather he reasoned with me until my own mind appeared to agree, and my conscience grew silent.”`,
+        correct: "trustworthy",
+        explanation: "This sounds psychologically realistic. He describes persuasion rather than fantasy. It connects strongly to the theme of manipulation."
+      },
+      {
+        speaker: "The Confessor",
+        text: `“I found in myself no remorse, and I confess that this disturbed me less than it ought to have done. 
+        My conscience did not accuse me; it lay silent, as though my deeds were not crimes but duties. 
+        I began to suspect that the absence of guilt was not innocence, but something far worse.”`,
+        correct: "trustworthy",
+        explanation: "This is uncomfortable honesty. Admitting moral emptiness makes the narrator sound more credible and self-aware."
+      },
+      {
+        speaker: "The Confessor",
+        text: `“Those who opposed me were not merely men — they were obstacles. 
+        And I believed it no sin to remove an obstacle, for the righteous cause must never be delayed. 
+        If blood was required, then blood was merely the price of divine order.”`,
+        correct: "manipulative",
+        explanation: "This is extremist reasoning. He dehumanizes others and uses moral language to justify violence calmly."
+      },
+      {
+        speaker: "The Confessor",
+        text: `“There are moments when memory becomes confused, when the mind cannot distinguish between what was dreamt and what was done. 
+        I cannot say with certainty whether my hands committed every act I recall — yet the images return to me with the clearness of daylight.”`,
+        correct: "trustworthy",
+        explanation: "The narrator admits uncertainty. This supports the novel’s theme of fractured identity and blurred reality."
+      },
+      {
+        speaker: "The Confessor",
+        text: `“If the world condemns me, it condemns itself; for I have only walked the path prepared for me. 
+        I did not create my nature, nor did I choose my calling. 
+        I merely fulfilled what was appointed, and I will not apologize for it.”`,
+        correct: "manipulative",
+        explanation: "He avoids responsibility by blaming destiny. This is persuasive language designed to make the reader pity him instead of judging him."
+      }
+    ];
+
+    let currentIndex = 0;
+    let suspicionMeter = 50;
+
+    let trustworthyVotes = 0;
+    let manipulativeVotes = 0;
+
+    function startQuiz() {
+      document.getElementById("introScreen").style.display = "none";
+      document.getElementById("quizScreen").style.display = "block";
+      document.getElementById("totalQuotes").textContent = quotes.length;
+
+      currentIndex = 0;
+      suspicionMeter = 50;
+      trustworthyVotes = 0;
+      manipulativeVotes = 0;
+
+      updateMeter();
+      loadQuote();
+    }
+
+    function loadQuote() {
+      const q = quotes[currentIndex];
+      document.getElementById("quoteCount").textContent = currentIndex + 1;
+      document.getElementById("speakerTag").textContent = q.speaker;
+      document.getElementById("quoteText").innerHTML = q.text;
+
+      document.getElementById("feedbackBox").style.display = "none";
+      document.getElementById("nextWrap").style.display = "none";
+      document.getElementById("choiceButtons").style.display = "flex";
+    }
+
+    function chooseAnswer(choice) {
+      const q = quotes[currentIndex];
+
+      document.getElementById("choiceButtons").style.display = "none";
+      document.getElementById("feedbackBox").style.display = "block";
+      document.getElementById("nextWrap").style.display = "block";
+
+      if (choice === "trustworthy") trustworthyVotes++;
+      if (choice === "manipulative") manipulativeVotes++;
+
+      // Suspicion meter logic (simple and clean)
+      if (choice === "manipulative") suspicionMeter += 10;
+      if (choice === "trustworthy") suspicionMeter -= 10;
+
+      if (suspicionMeter > 100) suspicionMeter = 100;
+      if (suspicionMeter < 0) suspicionMeter = 0;
+
+      updateMeter();
+
+      let feedbackTitle = "";
+      let pillClass = "";
+
+      if (choice === q.correct) {
+        feedbackTitle = "✔ Strong Reading";
+        pillClass = (q.correct === "trustworthy") ? "green" : "red";
+      } else {
+        feedbackTitle = "⚠ Alternative Interpretation";
+        pillClass = "yellow";
+      }
+
+      document.getElementById("feedbackTitle").textContent = feedbackTitle;
+      document.getElementById("feedbackText").innerHTML =
+        `<span class="pill ${pillClass}">Suggested Label: ${q.correct.toUpperCase()}</span><br><br>
+         <b>Explanation:</b> ${q.explanation}<br><br>
+         <b>Close Reading Hint:</b> Watch how the narrator uses confidence, religious certainty, and excuses to shape the reader’s sympathy.`;
+    }
+
+    function skipQuote() {
+      document.getElementById("choiceButtons").style.display = "none";
+      document.getElementById("feedbackBox").style.display = "block";
+      document.getElementById("nextWrap").style.display = "block";
+
+      document.getElementById("feedbackTitle").textContent = "⏭ Quote Skipped";
+      document.getElementById("feedbackText").innerHTML =
+        "This quote was skipped. The Suspicion Meter was not affected.<br><br>" +
+        "<b>Reminder:</b> The novel thrives on uncertainty and unreliable truth.";
+    }
+
+    function nextQuote() {
+      currentIndex++;
+      if (currentIndex >= quotes.length) {
+        showResults();
+      } else {
+        loadQuote();
+      }
+    }
+
+    function updateMeter() {
+      document.getElementById("meterValue").textContent = suspicionMeter;
+      document.getElementById("progressFill").style.width = suspicionMeter + "%";
+    }
+
+    function showResults() {
+      document.getElementById("quizScreen").style.display = "none";
+      document.getElementById("resultScreen").style.display = "block";
+
+      let resultTitle = "";
+      let resultStatus = "";
+      let resultMessage = "";
+      let profile = "";
+
+      if (suspicionMeter <= 33) {
+        resultTitle = "🟢 Verdict: You Trusted the Narrator";
+        resultStatus = "Reader Type: The Believer";
+        resultMessage =
+          "Your answers suggest you were persuaded by the narrator’s confidence and moral tone. " +
+          "However, the novel warns that certainty can be a mask. Religious language can be used to excuse cruelty, not prevent it.";
+        profile =
+          "You treated the narrator like a witness rather than a suspect. This connects directly to the novel’s critique of blind belief and moral arrogance.";
+      }
+      else if (suspicionMeter >= 70) {
+        resultTitle = "🔴 Verdict: You Detected Manipulation";
+        resultStatus = "Reader Type: The Skeptic";
+        resultMessage =
+          "Your answers suggest you noticed the narrator’s excuses and justifications. " +
+          "This fits the novel’s warning: evil does not always appear violent — it can appear logical, calm, and religious.";
+        profile =
+          "You responded like a critical reader. This matches the novel’s theme of unreliable narration and psychological control.";
+      }
+      else {
+        resultTitle = "🟡 Verdict: You Were Uncertain";
+        resultStatus = "Reader Type: The Ideal Reader";
+        resultMessage =
+          "Your answers show doubt. Sometimes the narrator seems honest, and sometimes he seems manipulative. " +
+          "That uncertainty is exactly what the novel creates, forcing the reader to question truth, identity, and reality itself.";
+        profile =
+          "You experienced the novel as it is designed: as a psychological puzzle where the reader cannot fully trust any voice.";
+      }
+
+      document.getElementById("resultTitle").textContent = resultTitle;
+      document.getElementById("resultStatus").textContent = resultStatus;
+      document.getElementById("resultMessage").textContent = resultMessage;
+
+      document.getElementById("profileSummary").innerHTML =
+        `<b>Suspicion Score:</b> ${suspicionMeter}/100<br>
+         <b>Total Votes:</b> ${trustworthyVotes} Trustworthy • ${manipulativeVotes} Manipulative<br><br>
+         ${profile}<br><br>
+         <b>Core Theme:</b> The novel shows how language can distort morality and disguise guilt as righteousness.`;
+    }
+
+    function finalChoice(choice) {
+      const box = document.getElementById("finalAnswerBox");
+      box.style.display = "block";
+
+      if (choice === "righteous") {
+        document.getElementById("finalAnswerTitle").textContent = "✔ The Novel’s Strongest Warning";
+        document.getElementById("finalAnswerText").innerHTML =
+          `The novel implies that this is the most dangerous kind of person: 
+          someone who commits harm while believing they are holy.<br><br>
+          <b>Why?</b> Because they do not feel guilt, so they do not stop. 
+          Their violence becomes “duty,” not “crime.”<br><br>
+          This directly reflects the narrator’s language of justification and divine certainty.`;
+      } else {
+        document.getElementById("finalAnswerTitle").textContent = "✔ A Logical Answer (But the Novel Complicates It)";
+        document.getElementById("finalAnswerText").innerHTML =
+          `Open evil is frightening, but it is visible. People can defend themselves against it.<br><br>
+          The novel suggests hidden evil is more powerful because it disguises itself as morality.<br><br>
+          The narrator is terrifying because he is persuasive — not because he is loud.`;
+      }
+    }
+
+    function restartQuiz() {
+      document.getElementById("resultScreen").style.display = "none";
+      document.getElementById("introScreen").style.display = "block";
+      document.getElementById("finalAnswerBox").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
